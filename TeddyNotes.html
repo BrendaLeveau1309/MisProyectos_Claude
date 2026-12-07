@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Osito de corazón</title>
+<style>
+:root{
+  --bg:#e6e6e8; --bear:#d9b88f; --bear-d:#b8956a; --belly:#ead3b0;  --heart:#e5365b;
+  --note:#ff8fab; --note-text:#5a1530; --ink:#6b3a3a;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){ --bg:#1f1a1e; --bear:#b58a5e; --bear-d:#8a6540; --belly:#d9bf9a; --note:#ff7a9c; --note-text:#4a0f26; }
+}
+:root[data-theme="dark"]{ --bg:#1f1a1e; --bear:#b58a5e; --bear-d:#8a6540; --belly:#d9bf9a; --note:#ff7a9c; --note-text:#4a0f26; }
+html,body{height:100%;margin:0;background:var(--bg);overflow:hidden;font-family:"Segoe UI",system-ui,sans-serif;-webkit-tap-highlight-color:transparent;user-select:none}
+#bear{position:fixed;inset:0;width:100%;height:100%}
+#belly{cursor:pointer}
+.squish{animation:squish .35s ease}
+@keyframes squish{0%{transform:scale(1)}35%{transform:scale(.96,1.03)}70%{transform:scale(1.02,.98)}100%{transform:scale(1)}}
+#bodyg{transform-box:view-box;transform-origin:50% 65%}
+.p{position:fixed;pointer-events:none;z-index:5;line-height:1;will-change:transform,opacity}
+#overlay{position:fixed;inset:0;z-index:10;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.25)}
+#overlay.show{display:flex}
+#note{position:relative;width:min(88vw,380px);aspect-ratio:24/22;animation:pop .45s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{from{transform:scale(.2) rotate(-12deg);opacity:0}to{transform:scale(1) rotate(0);opacity:1}}
+#note svg{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 8px 14px rgba(0,0,0,.3))}
+#msg{position:absolute;left:20%;right:20%;top:20%;bottom:26%;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--note-text);font-size:clamp(15px,4.6vw,21px);font-weight:600;line-height:1.3}
+#hint{position:fixed;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom,0px));text-align:center;color:#6b3a3a;font-size:15px;font-weight:600;opacity:.85;z-index:2;pointer-events:none}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) #hint{color:#ffd9e4}}
+:root[data-theme="dark"] #hint{color:#ffd9e4}
+
+#face,#eyeL,#eyeR,#chL,#chR,.arm{transform-box:fill-box;transform-origin:center}
+#face{transform-box:view-box;transform-origin:200px 200px}
+.arm{cursor:pointer}
+#armL{transform-origin:0% 0%}#armR{transform-origin:100% 0%}
+#fab{position:fixed;z-index:6;top:calc(12px + env(safe-area-inset-top,0px));right:12px;width:48px;height:48px;border-radius:50%;border:0;font-size:24px;background:var(--panel);box-shadow:0 3px 10px rgba(0,0,0,.25);cursor:pointer}
+#panel{position:fixed;inset:0;z-index:20;display:none;background:rgba(0,0,0,.4);align-items:flex-end;justify-content:center}
+#panel.show{display:flex}
+.sheet{background:var(--panel);color:var(--ptext);width:min(100%,560px);max-height:88vh;overflow-y:auto;border-radius:22px 22px 0 0;padding:18px 18px calc(22px + env(safe-area-inset-bottom,0px));box-sizing:border-box;user-select:text}
+.top{display:flex;justify-content:space-between;align-items:center}
+.sheet h2{margin:0;font-size:19px}.sheet h3{margin:20px 0 8px;font-size:15px;opacity:.8}
+.sheet button{font:inherit;cursor:pointer}
+#closeP{border:0;background:none;font-size:22px;color:inherit}
+.row{display:flex;gap:8px}
+#inp{flex:1;min-width:0;font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:1.5px solid var(--pline);background:transparent;color:inherit}
+#addB{border:0;border-radius:12px;padding:0 16px;background:var(--heart);color:#fff;font-weight:700}
+#list{list-style:none;margin:10px 0 0;padding:0}
+#list li{display:flex;align-items:center;gap:6px;padding:9px 0;border-bottom:1px solid var(--pline);font-size:15px}
+#list li span{flex:1;overflow-wrap:anywhere}
+#list li button{border:0;background:none;font-size:18px;padding:4px 6px}
+.empty{opacity:.6;font-size:14px;padding:8px 0}
+.cat{display:flex;align-items:center;gap:10px;padding:8px 0;font-size:15px}
+.cat input{width:20px;height:20px;accent-color:var(--heart)}
+.cat small{opacity:.6;margin-left:auto}
+:root{--panel:#fff;--ptext:#4a2230;--pline:#f3cfda}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--panel:#2b1f26;--ptext:#ffe3ea;--pline:#4d3641}}
+:root[data-theme="dark"]{--panel:#2b1f26;--ptext:#ffe3ea;--pline:#4d3641}
+#inp,#catSel,#newCat{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:1.5px solid var(--pline);background:transparent;color:inherit;margin-bottom:8px;resize:none;display:block}
+#catSel{background:var(--panel)}
+#newCat[style*="display:none"]{display:none!important}
+#cancelB,.ghost{border:1.5px solid var(--pline);background:transparent;color:inherit;border-radius:12px;padding:9px 14px}
+#addB{padding:9px 18px}
+.ghost{margin-top:14px;width:100%}
+.help{font-size:13px;opacity:.65;margin:0 0 10px}
+details.cg{border:1.5px solid var(--pline);border-radius:14px;margin-bottom:8px;padding:0 10px}
+details.cg summary{display:flex;align-items:center;gap:8px;padding:10px 0;cursor:pointer;list-style:none;font-weight:600}
+details.cg summary::-webkit-details-marker{display:none}
+details.cg summary::before{content:"▸";opacity:.6}
+details.cg[open] summary::before{content:"▾"}
+details.cg input[type=checkbox]{width:20px;height:20px;accent-color:var(--heart);flex:none}
+.nm{flex:1;overflow-wrap:anywhere}
+details.cg small{opacity:.6;font-weight:400}
+details.cg button{border:0;background:none;color:inherit;font-size:17px;padding:4px 6px}
+.ml{list-style:none;margin:0 0 8px;padding:0}
+.ml li{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--pline);font-size:15px}
+.ml li span{flex:1;overflow-wrap:anywhere}
+.ml li span.off{opacity:.45;text-decoration:line-through}
+</style>
+</head>
+<body>
+<svg id="bear" viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice" aria-label="Osito">
+  <g id="bodyg">
+  <g id="narrow">
+    <!-- orejas -->
+    <g id="earL"><circle cx="48" cy="70" r="62" fill="var(--bear)"/><circle cx="52" cy="76" r="34" fill="var(--belly)"/></g>
+    <g id="earR"><circle cx="352" cy="70" r="62" fill="var(--bear)"/><circle cx="348" cy="76" r="34" fill="var(--belly)"/></g>
+    <!-- cabeza y cuerpo gigantes -->
+    <ellipse id="head" cx="200" cy="230" rx="330" ry="215" fill="var(--bear)"/>
+    <rect x="-4000" y="230" width="8400" height="640" fill="var(--bear)"/>
+    <!-- carita -->
+    <g id="face">
+    <circle id="eyeL" cx="105" cy="150" r="13" fill="var(--ink)"/><circle id="eyeR" cx="295" cy="150" r="13" fill="var(--ink)"/>
+    <path id="hapL" d="M85 156q20-28 40 0" stroke="var(--ink)" stroke-width="7" fill="none" stroke-linecap="round" style="display:none"/>
+    <path id="hapR" d="M275 156q20-28 40 0" stroke="var(--ink)" stroke-width="7" fill="none" stroke-linecap="round" style="display:none"/>
+    <ellipse cx="200" cy="190" rx="68" ry="50" fill="var(--belly)"/>
+    <ellipse id="chL" cx="55" cy="195" rx="38" ry="24" fill="#ff9db5" opacity=".55"/>
+    <ellipse id="chR" cx="345" cy="195" rx="38" ry="24" fill="#ff9db5" opacity=".55"/>
+    <ellipse cx="200" cy="170" rx="22" ry="14" fill="var(--ink)"/>
+    <ellipse id="mOpen" cx="200" cy="214" rx="15" ry="13" fill="#8a2f45" style="display:none"/>
+    <path id="mSmile" d="M200 184v16M200 200q-16 16-32 4M200 200q16 16 32 4" stroke="var(--ink)" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <circle id="mouthPt" cx="200" cy="208" r="1" fill="none"/>
+    </g>
+    <!-- pancita enorme -->
+    <ellipse cx="200" cy="610" rx="215" ry="300" fill="var(--belly)"/>
+    <!-- bracitos -->
+    <g id="armL" class="arm"><path d="M0 330Q20 450 60 560" stroke="var(--bear)" stroke-width="84" stroke-linecap="round" fill="none"/><path d="M49 401Q66 470 88 530" stroke="var(--bear-d)" stroke-width="22" stroke-linecap="round" fill="none" opacity=".2" style="filter:blur(7px)"/></g>
+    <g id="armR" class="arm"><path d="M400 330Q380 450 340 560" stroke="var(--bear)" stroke-width="84" stroke-linecap="round" fill="none"/><path d="M351 401Q334 470 312 530" stroke="var(--bear-d)" stroke-width="22" stroke-linecap="round" fill="none" opacity=".2" style="filter:blur(7px)"/></g>
+  </g>
+    <!-- corazón de la pancita -->
+    <g id="belly">
+      <circle cx="200" cy="540" r="125" fill="transparent"/>
+      <g id="hg" transform="translate(112 430) scale(7.3)">
+      <path id="bh" d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z" fill="var(--heart)"/>
+      <path d="M7.2 8.6a2.4 2.4 0 0 1 2.6-1.2" stroke="#fff" stroke-width=".9" fill="none" stroke-linecap="round" opacity=".7"/></g>
+    </g>
+  </g>
+</svg>
+<div id="hint">Toca la pancita 💗</div>
+
+<div id="overlay">
+  <div id="note">
+    <svg viewBox="0 0 24 22" aria-hidden="true"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z" transform="translate(0 -.6)" fill="var(--note)"/></svg>
+    <div id="msg"></div>
+  </div>
+</div>
+
+<button id="fab" aria-label="Mis mensajes">💌</button>
+<div id="panel"><div class="sheet">
+  <div class="top"><h2>Mensajitos del osito 💌</h2><button id="closeP" aria-label="Cerrar">✕</button></div>
+  <h3 id="formT">Agregar mensaje</h3>
+  <textarea id="inp" maxlength="120" rows="2" placeholder="Escribe tu mensajito…"></textarea>
+  <select id="catSel" aria-label="Categoría"></select>
+  <input id="newCat" maxlength="30" placeholder="Nombre de la nueva categoría" style="display:none">
+  <div class="row"><button id="addB">Agregar</button><button id="cancelB" style="display:none">Cancelar</button></div>
+  <h3>Categorías y mensajes</h3>
+  <p class="help">Toca una categoría para ver sus mensajes. La casilla activa o quita un mensaje o categoría sin borrarlo.</p>
+  <div id="cats"></div>
+  <button id="resetB" class="ghost">Restaurar predeterminados</button>
+</div></div>
+<script>
+const DEF = {
+  carinosas:{n:"Cariñosos 💕",m:["Eres muy especial para mí 💕","Te quiero más que a la miel 🍯","Eres mi persona favorita","Qué suerte tengo de tenerte","Contigo todo es más bonito","Me haces muy feliz","Siempre estás en mi corazón","Un abrazo apachurrable para ti 🧸"]},
+  bonitas:{n:"Bonitos ✨",m:["Tu sonrisa ilumina mi día ✨","Eres como un rayito de sol ☀️","El mundo es mejor contigo","Tienes un corazón hermoso","Hoy es un buen día para sonreír","Eres más dulce que un helado 🍦","Brillas más que las estrellas ⭐"]},
+  motivadoras:{n:"Motivadores 💪",m:["Tú puedes con todo 💪","Cada paso cuenta, sigue adelante","Eres más fuerte de lo que crees","Hoy vas a lograr cosas increíbles","Confía en ti, vas muy bien","Los sueños se logran poquito a poco","Nunca te rindas, estoy contigo"]},
+  animo:{n:"De ánimo 🌈",m:["Todo va a salir bien, aquí estoy","Respira hondo, ya pasará 🌷","Está bien descansar un ratito","Después de la lluvia sale el arcoíris 🌈","No estás solo, tienes un osito 🧸","Un mal día no es una mala vida","Eres suficiente tal como eres"]}
+};
+const KEY='osito:v2';
+const defCats=()=>Object.entries(DEF).map(([id,c])=>({id,n:c.n,on:true,m:c.m.map(t=>({t,on:true}))}));
+let st={cats:defCats()};
+try{
+  const r=localStorage.getItem(KEY);
+  if(r){const o=JSON.parse(r); if(Array.isArray(o.cats)) st=o;}
+  else{
+    const old=localStorage.getItem('osito:v1');
+    if(old){const o=JSON.parse(old);
+      st.cats.forEach(c=>{if(o.cats&&o.cats[c.id]===false) c.on=false;});
+      if(o.custom&&o.custom.length) st.cats.unshift({id:'mis',n:'Mis mensajes 💌',on:true,m:o.custom.map(t=>({t,on:true}))});}
+  }
+}catch(_){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st));}catch(_){}}
+function pool(){
+  const p=[]; st.cats.forEach(c=>{if(c.on) c.m.forEach(m=>{if(m.on) p.push(m.t);});});
+  return p.length?p:DEF.carinosas.m;
+}
+const $=id=>document.getElementById(id), sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const svg=$('bear'), belly=$('belly'), bh=$('bh'), body=$('bodyg'), overlay=$('overlay'), msg=$('msg'), hint=$('hint');
+let order=[], lastMsg='';
+function nextMsg(){
+  if(!order.length){
+    const p=pool(); order=p.map((_,i)=>i).sort(()=>Math.random()-.5);
+    if(p[order[order.length-1]]===lastMsg && order.length>1) order.reverse();
+    order=order.map(i=>p[i]);
+  }
+  lastMsg=order.pop(); return lastMsg;
+}
+function layout(){
+  const w=Math.max(400,800*innerWidth/innerHeight);
+  svg.setAttribute('viewBox',(200-w/2)+' 0 '+w+' 800');
+  svg.setAttribute('preserveAspectRatio','xMidYMid slice');
+  const rx=Math.max(330,w*0.6); $('head').setAttribute('rx',rx);
+  const off=Math.min(Math.max(w*0.3,152),420), edge=230-215*Math.sqrt(1-Math.pow(off/rx,2));
+  const dy=edge-39, dx=off-152;
+  $('earL').setAttribute('transform','translate('+(-dx)+' '+dy+')');
+  $('earR').setAttribute('transform','translate('+dx+' '+dy+')');
+}
+layout(); addEventListener('resize',layout);
+
+function burstAt(cx,cy,n,icons,dist,up){
+  for(let i=0;i<n;i++){
+    const el=document.createElement('div'); el.className='p';
+    el.textContent=icons[Math.floor(Math.random()*icons.length)];
+    el.style.left=cx+'px'; el.style.top=cy+'px'; el.style.fontSize=(12+Math.random()*16)+'px';
+    document.body.appendChild(el);
+    const a=Math.random()*Math.PI*2, d=dist*(.5+Math.random());
+    const dx=Math.cos(a)*d, dy=Math.sin(a)*d-(up||90);
+    el.animate([{transform:'translate(-50%,-50%) scale(.3)',opacity:1},
+      {transform:`translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(1) rotate(${(Math.random()-.5)*60}deg)`,opacity:0}],
+      {duration:900+Math.random()*700,easing:'cubic-bezier(.2,.7,.3,1)'}).onfinish=()=>el.remove();
+  }
+}
+const HEARTS=['💗','💖','💕','❤️','💘'];
+const center=el=>{const r=el.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2];};
+function rain(){
+  for(let i=0;i<48;i++){
+    const el=document.createElement('div'); el.className='p'; el.textContent=HEARTS[i%5];
+    el.style.left=Math.random()*innerWidth+'px'; el.style.top='-40px'; el.style.fontSize=(16+Math.random()*22)+'px';
+    document.body.appendChild(el);
+    const sw=(Math.random()-.5)*120;
+    el.animate([{transform:'translate(0,0) rotate(0)',opacity:1},{transform:`translate(${sw}px,${innerHeight+80}px) rotate(${(Math.random()-.5)*120}deg)`,opacity:.9}],
+      {duration:2200+Math.random()*1800,delay:Math.random()*900,easing:'ease-in',fill:'backwards'}).onfinish=()=>el.remove();
+  }
+  burstAt(...center(bh),24,HEARTS,220,120);
+}
+function squish(){body.classList.remove('squish');void body.getBoundingClientRect();body.classList.add('squish');}
+function vib(ms){if(navigator.vibrate){try{navigator.vibrate(ms);}catch(_){}}}
+
+// --- pancita: cada 5 toques seguidos, lluvia de corazones ---
+let taps=0, lastTap=0;
+belly.addEventListener('click',e=>{
+  e.stopPropagation(); hint.style.display='none';
+  const now=Date.now(); taps=(now-lastTap<2500)?taps+1:1; lastTap=now;
+  squish(); burstAt(...center(bh),14,HEARTS,140,90);
+  msg.textContent=nextMsg();
+  const note=$('note'); note.style.animation='none'; void note.offsetWidth; note.style.animation='';
+  overlay.classList.add('show');
+  if(taps%5===0){rain(); vib([30,40,30,40,60]);} else vib(20);
+});
+overlay.addEventListener('click',()=>overlay.classList.remove('show'));
+
+// --- brazos: besito volado + abrazo ---
+let busy=false;
+const aw=(el,kf,d)=>el.animate(kf,{duration:d,easing:'ease-in-out',fill:'forwards'}).finished;
+const KISS='rotate(105deg) scale(1)', HR='rotate(26deg) scale(1.1)', HL='rotate(-26deg) scale(1.1)';
+function eyesHappy(on){
+  $('eyeL').style.display=$('eyeR').style.display=on?'none':'';
+  $('hapL').style.display=$('hapR').style.display=on?'':'none';
+}
+async function hug(e){
+  e.stopPropagation(); if(busy) return; busy=true; hint.style.display='none';
+  const L=$('armL'), R=$('armR');
+  try{
+    await aw(R,[{transform:'none'},{transform:KISS}],480);
+    eyesHappy(true);
+    const [mx,my]=center($('mouthPt'));
+    burstAt(mx,my,10,['💋','💗','💕','😘'],150,60); vib(25);
+    await sleep(500);
+    await Promise.all([aw(R,[{transform:KISS},{transform:HR}],500), aw(L,[{transform:'none'},{transform:HL}],500)]);
+    squish(); burstAt(...center(bh),18,HEARTS,170,80); vib([20,30,40]);
+    await sleep(900);
+    eyesHappy(false);
+    await Promise.all([aw(R,[{transform:HR},{transform:'none'}],450), aw(L,[{transform:HL},{transform:'none'}],450)]);
+  }finally{
+    L.getAnimations().forEach(a=>a.cancel()); R.getAnimations().forEach(a=>a.cancel());
+    eyesHappy(false); busy=false;
+  }
+}
+$('armL').addEventListener('click',hug); $('armR').addEventListener('click',hug);
+
+// --- cabecita: caricias ---
+let expr=0, headBusy=false;
+async function pet(){
+  if(headBusy||busy) return; headBusy=true; hint.style.display='none';
+  const tilt=(Math.random()<.5?-1:1)*(3+Math.random()*3);
+  $('face').animate([{transform:'none'},{transform:`rotate(${tilt}deg) translateY(4px)`},{transform:'none'}],{duration:1600,easing:'ease-in-out'});
+  ['chL','chR'].forEach(id=>$(id).animate([{opacity:.55,transform:'scale(1)'},{opacity:1,transform:'scale(1.3)'},{opacity:.55,transform:'scale(1)'}],{duration:1600}));
+  [$('eyeL'),$('eyeR')].forEach(el=>el.animate([{transform:'scaleY(1)'},{transform:'scaleY(.08)'},{transform:'scaleY(1)'}],{duration:260,delay:120,iterations:2}));
+  await sleep(700);
+  const k=expr++%3;
+  if(k===0) eyesHappy(true);
+  else if(k===1){$('mSmile').style.display='none';$('mOpen').style.display='';}
+  else {$('eyeL').style.display='none';$('hapL').style.display='';}
+  burstAt(...center($('chL')),3,['💗'],60,40); burstAt(...center($('chR')),3,['💗'],60,40);
+  await sleep(1100);
+  eyesHappy(false); $('mSmile').style.display='';$('mOpen').style.display='none';
+  headBusy=false;
+}
+svg.addEventListener('click',e=>{
+  const pt=svg.createSVGPoint(); pt.x=e.clientX; pt.y=e.clientY;
+  const p=pt.matrixTransform(svg.getScreenCTM().inverse());
+  if(p.y<340) pet();
+});
+
+// --- panel de mensajes ---
+let edit=null, newId=0; const openSet=new Set();
+const panel=$('panel'), inp=$('inp'), addB=$('addB'), sel=$('catSel'), newCat=$('newCat'), cancelB=$('cancelB'), resetB=$('resetB');
+const uid=()=>'c'+Date.now().toString(36)+(newId++);
+function renderSel(pick){
+  sel.innerHTML='';
+  st.cats.forEach(c=>{const o=document.createElement('option');o.value=c.id;o.textContent=c.n;sel.appendChild(o);});
+  const o=document.createElement('option');o.value='__new';o.textContent='➕ Nueva categoría…';sel.appendChild(o);
+  if(pick&&[...sel.options].some(x=>x.value===pick)) sel.value=pick;
+  newCat.style.display=sel.value==='__new'?'':'none';
+}
+sel.onchange=()=>{newCat.style.display=sel.value==='__new'?'':'none'; if(sel.value==='__new') newCat.focus();};
+function btn(txt,label,fn){const b=document.createElement('button');b.textContent=txt;b.setAttribute('aria-label',label);b.onclick=fn;return b;}
+function confirmBtn(txt,label,fn){
+  const b=btn(txt,label,e=>{
+    e.preventDefault(); e.stopPropagation();
+    if(b.dataset.s){fn();return;}
+    b.dataset.s='1'; b.textContent='¿Borrar?'; setTimeout(()=>{if(b.isConnected){b.dataset.s='';b.textContent=txt;}},2500);
+  });
+  return b;
+}
+function render(){
+  renderSel(sel.value);
+  const box=$('cats'); box.innerHTML='';
+  st.cats.forEach((c,ci)=>{
+    const d=document.createElement('details'); d.className='cg'; d.open=openSet.has(c.id);
+    d.addEventListener('toggle',()=>{d.open?openSet.add(c.id):openSet.delete(c.id);});
+    const sm=document.createElement('summary');
+    const cb=document.createElement('input'); cb.type='checkbox'; cb.checked=c.on; cb.title='Usar esta categoría';
+    cb.onclick=e=>e.stopPropagation();
+    cb.onchange=()=>{c.on=cb.checked; save(); order=[]; render();};
+    const nm=document.createElement('span'); nm.className='nm'; nm.textContent=c.n;
+    const ct=document.createElement('small'); ct.textContent=c.m.filter(m=>m.on).length+'/'+c.m.length;
+    sm.append(cb,nm,ct,confirmBtn('🗑️','Borrar categoría',()=>{
+      st.cats.splice(ci,1); if(edit&&edit.c===c.id) cancelEdit(); save(); order=[]; render();
+    }));
+    d.appendChild(sm);
+    const ul=document.createElement('ul'); ul.className='ml';
+    if(!c.m.length){const li=document.createElement('li'); li.textContent='Sin mensajes todavía'; li.style.opacity='.6'; ul.appendChild(li);}
+    c.m.forEach((m,mi)=>{
+      const li=document.createElement('li');
+      const mc=document.createElement('input'); mc.type='checkbox'; mc.checked=m.on; mc.title='Mostrar este mensaje';
+      mc.onchange=()=>{m.on=mc.checked; save(); order=[]; render();};
+      const sp=document.createElement('span'); sp.textContent=m.t; if(!m.on) sp.className='off';
+      li.append(mc,sp,
+        btn('✏️','Editar',()=>{edit={c:c.id,i:mi}; inp.value=m.t; renderSel(c.id); addB.textContent='Guardar'; cancelB.style.display=''; $('formT').scrollIntoView({behavior:'smooth'}); inp.focus();}),
+        btn('🗑️','Borrar mensaje',()=>{
+          c.m.splice(mi,1); if(edit&&edit.c===c.id){ if(edit.i===mi) cancelEdit(); else if(edit.i>mi) edit.i--; }
+          save(); order=[]; render();
+        }));
+      ul.appendChild(li);
+    });
+    d.appendChild(ul); box.appendChild(d);
+  });
+}
+function cancelEdit(){edit=null; inp.value=''; newCat.value=''; addB.textContent='Agregar'; cancelB.style.display='none';}
+function submit(){
+  const t=inp.value.trim(); if(!t){inp.focus();return;}
+  let cat;
+  if(sel.value==='__new'){
+    const n=newCat.value.trim(); if(!n){newCat.focus();return;}
+    cat={id:uid(),n,on:true,m:[]}; st.cats.push(cat);
+  } else cat=st.cats.find(c=>c.id===sel.value);
+  if(!cat) return;
+  if(edit){
+    const oc=st.cats.find(c=>c.id===edit.c), old=oc&&oc.m[edit.i];
+    if(old){ if(oc===cat) old.t=t; else {oc.m.splice(edit.i,1); cat.m.push({t,on:old.on});} }
+  } else cat.m.push({t,on:true});
+  openSet.add(cat.id); save(); order=[]; cancelEdit(); renderSel(cat.id); render();
+}
+addB.onclick=submit; cancelB.onclick=()=>{cancelEdit();};
+inp.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();submit();}});
+resetB.onclick=()=>{
+  if(!resetB.dataset.s){resetB.dataset.s='1'; resetB.textContent='Esto reactiva los quitados. Toca otra vez'; setTimeout(()=>{resetB.dataset.s='';resetB.textContent='Restaurar predeterminados';},3000); return;}
+  resetB.dataset.s=''; resetB.textContent='Restaurar predeterminados';
+  defCats().forEach(dc=>{
+    const ex=st.cats.find(c=>c.id===dc.id);
+    if(!ex) st.cats.push(dc);
+    else{ex.on=true; dc.m.forEach(m=>{const f=ex.m.find(x=>x.t===m.t); if(f) f.on=true; else ex.m.push(m);});}
+  });
+  save(); order=[]; render();
+};
+$('fab').onclick=()=>{render(); panel.classList.add('show');};
+$('closeP').onclick=()=>panel.classList.remove('show');
+panel.addEventListener('click',e=>{if(e.target===panel) panel.classList.remove('show');});
+</script>
+</body>
+</html>
