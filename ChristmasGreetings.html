@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Tarjeta navideña con osito</title>
-<meta name="claude:search" content="Tarjeta navideña interactiva con un osito de peluche que saluda y sigue el cursor. Se abre en 3D y revela un mensaje que se escribe a mano.">
+<meta name="claude:search" content="Tarjeta Navideña interactiva con un osito de peluche que saluda y sigue el cursor. Se abre en 3D y revela un mensaje que se escribe a mano.">
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Patrick+Hand&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--red:#a81e2d;--cream:#fbf1dc;--gold:#e2bc6a;--ink:#3d2a22;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
@@ -41,7 +41,11 @@ button:focus-visible{outline:3px solid #ffe3a1;outline-offset:3px}
 .text p{margin-bottom:.65em}
 .text p:last-of-type{color:var(--red);font-weight:700;font-size:1.25em}
 .w{display:inline-block}
-.c{opacity:0;transition:opacity .2s}.c.on{opacity:1}
+.c{opacity:1}
+/* iPhone: al terminar de abrir, la portada se oculta y el interior queda al frente */
+@media(max-width:849px){.open .cover{visibility:hidden;transition:transform 1.7s cubic-bezier(.6,0,.25,1),visibility 0s 1.7s}.open .inside{transform:translateZ(6px);transition:transform 0s 1.7s}}
+.open .text{animation:appear 1.5s 1s ease-out both}
+@keyframes appear{from{opacity:0;transform:translateY(16px) scale(.97)}}.c.on{opacity:1}
 .pen{display:none}
 .heart{display:block;margin:0 auto;width:36px;fill:var(--red);opacity:0}
 .heart.show{opacity:1;animation:beat 1.1s 3}
@@ -61,7 +65,7 @@ button:focus-visible{outline:3px solid #ffe3a1;outline-offset:3px}
 .happy .all{animation:rock 1.6s ease-in-out}
 @keyframes rock{20%{transform:rotate(-5deg)}45%{transform:rotate(5deg)}70%{transform:rotate(-3deg)}}
 @media(prefers-reduced-motion:reduce){.card,.cover{transition-duration:.3s}}
-.front{transform:translateZ(1px)}.scene:not(.open) .inside{visibility:hidden}
+.front{transform:translateZ(1px)}.scene:not(.open):not(.shut) .inside{visibility:hidden}
 
 .scene{width:min(94vw,440px);height:min(680px,96%)}
 .inside{padding:66px 34px 20px}
@@ -125,6 +129,18 @@ dialog .btn{font-size:.95rem;padding:10px 18px}
 .pine{bottom:35px;width:clamp(80px,16vw,170px)}
 .gifts{bottom:14px;left:clamp(40px,9vw,120px);width:clamp(70px,11vw,120px)}
 @media(prefers-reduced-motion:reduce){.pals .hi,.pals .pal,.bg i{animation:none}}
+#mus{position:fixed;z-index:6;left:8px;top:calc(8px + env(safe-area-inset-top,0px));font-size:.85rem;padding:8px 14px}
+/* Cierre tipo libro: la portada se levanta, cruza y tapa el interior */
+.shut .cover,.shut .card{transition:transform 2s cubic-bezier(.45,0,.3,1)}
+
+.shut .inside::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(90deg,#000b,#0004);animation:shade 2s ease-in both}
+@keyframes shade{from{opacity:0}}
+@media(max-width:849px){.scene.prep{transform:scale(.52)}.prep .card{transform:translateX(50%)}.open.prep .cover{visibility:visible;transition:transform 1.7s}}
+.pals .scene:not(.open){transition:transform 1.4s cubic-bezier(.45,0,.3,1) .6s}
+.pals .scene:not(.open) :is(.pal,.paw){transition-delay:2.9s}
+.pals .scene:not(.open) .paw{transition-delay:3.5s}
+.pals .hi{animation-delay:3.5s}
+@media(max-height:450px){.foot{height:30px}.mini,.tree{display:none}.inside{padding:44px 30px 10px}}
 </style>
 </head>
 <body>
@@ -250,7 +266,7 @@ let joyT,bubbleT;
 $('.hit').onclick=()=>{
  clearTimeout(joyT);clearTimeout(bubbleT);
  bear.classList.add('happy'); wave();
- bubble.textContent='¡Psssst... ábreme!'; bubble.classList.add('show');
+ bubble.textContent='Psssst... open me!'; bubble.classList.add('show');
  joyT=setTimeout(()=>bear.classList.remove('happy'),1800);
  bubbleT=setTimeout(()=>bubble.classList.remove('show'),3200);
 };
@@ -269,24 +285,12 @@ async function write(){
  const paragraphs=msg.map(m=>{const p=el('p','');if(m.length<25)p.style.whiteSpace='nowrap';m.split(' ').forEach((word,i)=>{
    if(i)p.append(' ');const w=el('span','w');[...word].forEach(c=>w.append(el('span','c',c)));p.append(w)});
   text.append(p);return p});
- text.classList.add('done'); await document.fonts.ready; fit(); text.classList.remove('done'); text.scrollTop=0;
+ text.classList.add('done'); await Promise.race([document.fonts.ready,wait(400)]); fit(); text.classList.remove('done'); text.scrollTop=0;
  const pen=el('span','pen');
  pen.innerHTML='<svg viewBox="0 0 24 24" width="26" height="26"><path d="M2 22 6 13 18 2q5-1 4 4L11 18Z" fill="#3d2a22"/><path d="m2 22 6-6" stroke="#e2bc6a" stroke-width="1.5"/></svg>';
  text.append(pen);
- await wait(1400);
- for(const p of paragraphs){
-  for(const c of p.querySelectorAll('.c')){
-   if(id!==run)return;
-   c.classList.add('on');
-   pen.style.left=c.offsetLeft+c.offsetWidth+'px'; pen.style.top=c.offsetTop-8+'px';
-   const low=c.offsetTop+c.offsetHeight;
-   if(low>text.scrollTop+text.clientHeight)text.scrollTop=low-text.clientHeight+8;
-   await wait(c.textContent===','?320:35+Math.random()*45);
-  }
-  await wait(650);
- }
- if(id!==run)return;
- pen.remove(); text.classList.add('done'); heart.classList.add('show');
+ text.querySelectorAll('.c').forEach(c=>c.classList.add('on'));
+ pen.remove(); text.classList.add('done');
 }
 
 function setOpen(open){
@@ -299,8 +303,11 @@ function setOpen(open){
  else{run++;setTimeout(wave,1700)}
  setTimeout(()=>$(open?'.foot .link':'#openBtn').focus({preventScroll:true}),1700);
 }
-$('#openBtn').onclick=()=>setOpen(true);
-$('.foot .link').onclick=()=>setOpen(false);
+$('#openBtn').onclick=()=>{scene.classList.remove('shut','prep');setOpen(true)};
+$('.foot .link').onclick=()=>{
+ if(scene.classList.contains('prep'))return;
+ scene.classList.add('prep');
+ setTimeout(()=>{scene.classList.remove('prep');scene.classList.add('shut');setOpen(false);setTimeout(()=>scene.classList.remove('shut'),2600)},innerWidth<850?800:0)};
 
 /* Muñeco de nieve y reno: entran poco después de cargar */
 
@@ -318,7 +325,7 @@ pct('',50,4,'<svg width="120" height="80" viewBox="0 0 120 80"><path d="M56 30 3
 [[52,30],[65,44],[44,60],[57,75],[72,88],[36,82],[46,94],[63,103],[28,108],[84,110]].forEach(([x,y],i)=>$('#luces').insertAdjacentHTML('beforeend',`<g class="tl" style="animation-delay:-${i*.37}s"><circle cx="${x}" cy="${y}" r="7" fill="#ffd45e55"/><circle cx="${x}" cy="${y}" r="3" fill="#fff3b0"/></g>`));
 
 /* Ajusta la letra para que el mensaje quepa */
-function fit(){text.style.fontSize='';let f=parseFloat(getComputedStyle(text).fontSize);while(text.scrollHeight>text.clientHeight+1&&f>15)text.style.fontSize=--f+'px'}
+function fit(){text.style.fontSize='';let f=parseFloat(getComputedStyle(text).fontSize);while(text.scrollHeight>text.clientHeight+1&&f>11)text.style.fontSize=--f+'px'}
 
 /* Mensaje personalizado: viaja dentro del link, después de #m- */
 const LINK='https://claude.ai/artifact/LrRVyB5ke9aUW8mRMc7zvh';
@@ -389,6 +396,25 @@ $('.bg').innerHTML=[[6,12,22],[11,36,30],[4,58,16],[91,18,34],[95,46,18],[86,68,
 +pine('left:-20px')+pine('right:-20px')+pine('right:9%;bottom:55px;scale:.65')
 +'<svg class="ground" viewBox="0 0 400 100" preserveAspectRatio="none"><path d="M0 40Q50 5 115 38T240 45T400 25V100H0Z" fill="#cfdbe6"/><path d="M0 68Q70 35 150 62T290 66T400 55V100H0Z" fill="#f6f8fa"/></svg>'
 +'<svg class="gifts" viewBox="0 0 120 90"><path d="M5 30h55v55H5Z" fill="#2f6b4a"/><path d="M62 50h50v35H62Z" fill="#b3232f"/><path d="M28 30h9v55h-9ZM83 50h9v35h-9Z" fill="#f0c662"/><path d="M32 30C5 25 14 4 32 30 50 4 60 25 32 30M87 50C65 45 72 30 87 50c15-20 24-5 0 0" fill="none" stroke="#f0c662" stroke-width="6"/></svg>';
+
+/* Música: Jingle Bells (dominio público) generada en el navegador */
+const A=[[64,1],[64,1],[64,2],[64,1],[64,1],[64,2],[64,1],[67,1],[60,1.5],[62,.5],[64,4],[65,1],[65,1],[65,1.5],[65,.5],[65,1],[64,1],[64,1],[64,.5],[64,.5]];
+const SONG=[...A,[64,1],[62,1],[62,1],[64,1],[62,2],[67,2],...A,[67,1],[67,1],[65,1],[62,1],[60,4]];
+const mus=document.createElement('button');mus.id='mus';mus.className='btn';mus.textContent='♪ Música';mus.setAttribute('aria-pressed','false');document.body.append(mus);
+let ac,songT,beat=0,playing=false,started=false;
+function step(){
+ const [m,d]=SONG[beat],t=ac.currentTime,g=ac.createGain();g.connect(ac.destination);
+ g.gain.setValueAtTime(.09,t);g.gain.exponentialRampToValueAtTime(.001,t+d*.28+.35);
+ [12,24].forEach((up,i)=>{const o=ac.createOscillator();o.type=i?'sine':'triangle';o.frequency.value=440*2**((m+up-69)/12);o.connect(g);o.start(t);o.stop(t+d*.28+.4)});
+ beat=(beat+1)%SONG.length;songT=setTimeout(step,d*280+(beat?0:1500))}
+function music(v){
+ clearTimeout(songT);playing=v;started=true;mus.textContent=v?'♪ Silenciar':'♪ Música';mus.setAttribute('aria-pressed',v);
+ if(!v)return;
+ const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+ ac=ac||new AC();ac.resume();step()}
+/* los navegadores solo permiten sonido después de un toque */
+addEventListener('click',e=>{if(e.target===mus)music(!playing);else if(!started)music(true)},true);
+document.addEventListener('visibilitychange',()=>{if(!playing)return;clearTimeout(songT);if(!document.hidden){ac.resume();step()}});
 
 /* Nieve, destellos y estrellas */
 const cv=$('canvas'),x=cv.getContext('2d');
