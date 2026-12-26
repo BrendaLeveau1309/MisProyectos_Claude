@@ -1,4 +1,4 @@
-<img width="826" height="406" alt="image" src="https://github.com/user-attachments/assets/3b470f86-c5b2-42fd-987c-266a2a63a0f9" /># 🚀 My Projects
+# 🚀 My Projects
 
 Welcome to my little collection of ideas! This repository brings together a mix of random projects, creative experiments, and spontaneous ideas developed with Claude as an AI-powered development assistant.
 
