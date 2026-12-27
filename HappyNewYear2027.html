@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Happy New Year 2027</title>
+<title>Feliz 2027: una sorpresa para ti</title>
 <meta name="claude:search" content="Tarjeta web animada de Año Nuevo con un osito blanco. El año pasa de 2026 a 2027 como un reloj flip, con bengala, fuegos artificiales, corazones y un mensaje cariñoso. Se abre y se repite con un botón.">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600&family=Itim&family=Roboto:wght@700&family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
 <style>
@@ -26,7 +26,7 @@ text{text-anchor:middle;fill:#fff;font-family:Itim,cursive}
 .halo{opacity:.88}
 #open.boom{animation:boom .45s ease-out forwards;pointer-events:none}
 @keyframes boom{30%{transform:scale(.85)}100%{transform:scale(2.2);opacity:0;filter:brightness(2) blur(6px)}}
-#music{left:auto;right:10px;translate:none;font-size:20px;padding:.35em .7em}
+#music{left:auto;right:10px;translate:none}
 .new{paint-order:stroke;stroke:#4a2c8a;stroke-width:7px;stroke-linejoin:round}
 #bear{transition:translate 1.6s cubic-bezier(.22,1,.36,1)}
 .bob{animation:bob 1.8s ease-in-out infinite}
@@ -39,6 +39,9 @@ button:hover{transform:scale(1.08) rotate(-2deg)}
 #open{top:50%;translate:-50% -50%}
 #veil{position:fixed;inset:0;background:#120c4a73;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:opacity .8s .9s}
 body:has(#m1.on,#m2.on) #veil{opacity:1;transition:opacity .8s}
+#lang,#music{top:calc(env(safe-area-inset-top,0px) + 10px);translate:none;font-size:14px;padding:.35em .75em;color:#fff;background:#ffffff1f;border:1px solid #ffffff55;box-shadow:none}
+#lang{left:auto;right:10px}
+#music{left:10px;right:auto}
 [hidden]{display:none}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style></head><body>
@@ -59,11 +62,12 @@ body:has(#m1.on,#m2.on) #veil{opacity:1;transition:opacity .8s}
  <filter id="white" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncR type="linear" slope="1.07"/><feFuncG type="linear" slope="1.07"/><feFuncB type="linear" slope="1.07"/></feComponentTransfer></filter>
  <g id="imgs" filter="url(#white)"></g>
  <g id="stick"><path d="M-18 56L0 0" stroke="#e0b070" stroke-width="3.5" stroke-linecap="round"/><path id="spark" stroke="#ffd35c" stroke-width="2.2" stroke-linecap="round" style="filter:drop-shadow(0 0 6px #ffb52e)"/><path d="M0-18L5-5L18 0L5 5L0 18L-5 5L-18 0L-5-5Z" fill="#ffe066"/><circle r="7" fill="#fffbe0" style="filter:drop-shadow(0 0 8px #ffc83d)"/></g>
- <path id="lines" d="M430 228l3-18M446 236l14-13M453 253l18-4" stroke="#ffd84f" stroke-width="7" stroke-linecap="round"/>
- <path id="love" d="M80 222c-32-16-20-42 0-24 6-26 38-10 0 24z" fill="#ff8fb4"/>
+ <path id="lines" d="M415 226l2-14M430 233l11-10M439 247l12-3" stroke="#ffd84f" stroke-width="7" stroke-linecap="round"/>
+ <path id="love" d="M120 187c-32-16-20-42 0-24 6-26 38-10 0 24z" fill="#ff8fb4"/>
 </g></g>
 </svg>
 <button id="open">Abrir mi sorpresa ✨</button><button id="again" hidden>Ver otra vez ↻</button>
+<button id="lang" aria-label="Cambiar idioma">🌐 ES</button>
 <button id="music" hidden aria-label="Silenciar o activar la música">🔊</button>
 <script>
 const $=q=>document.querySelector(q),s=$('#s'),cv=$('#c'),x=cv.getContext('2d'),R=(a,b)=>a+Math.random()*(b-a);
@@ -79,7 +83,9 @@ function size(){
   const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;x.setTransform(d,0,0,d,0,0);
   const sh=s.clientHeight||H-76;h=Math.max(370,503*sh/W);w=Math.max(503,370*W/sh);s.setAttribute('viewBox',`${(503-w)/2} 0 ${w} ${h}`);
   const e=h-334,side=(w-503)/2,mv=(id,a,b=0)=>$(id).setAttribute('transform',`translate(${b} ${a})`);
-  const up=Math.min(e-66,e*.7);mv('#tw',up-10);mv('#yw',up);mv('#mid',Math.min(e-80,e*.55));$('#bear').setAttribute('transform',`translate(0 ${e+12}) translate(252 346) scale(1.28) translate(-252 -346)`);mv('#cl',e,-side);mv('#cr',e,side);
+  // en pantallas altas (celular) el osito crece y sube hasta justo debajo del mensaje
+  const mid=Math.min(e-80,e*.55),tall=Math.min(Math.max((e-36)/300,0),1),k=1.42,lift=0;
+  const up=Math.min(e-66,e*.7,lift?mid:1e9);mv('#tw',up-10);mv('#yw',up);mv('#mid',mid);$('#bear').setAttribute('transform',`translate(-32 ${e+12-lift}) translate(252 346) scale(${k}) translate(-252 -346)`);mv('#cl',e,-side);mv('#cr',e,side);
   stars=Array.from({length:220},()=>[R(0,W),R(0,H),R(.5,2),R(0,7)]);
 }
 addEventListener('resize',size);size();
@@ -153,7 +159,7 @@ function play(){
   at(.3,()=>{on('#title');on('#corn')});
   at(.6,()=>on('#year'));
   // 2: el osito se asoma y luego sube
-  at(.7,()=>$('#bear').style.translate='');
+  at(.7,()=>{$('#bear').style.visibility='';$('#bear').style.translate=''});
   
   // 3: la varita chispea y convierte el 6 en 7
   at(3,()=>{pose(1);$('#year').classList.add('glow');$('#lines').style.display='none'});
@@ -197,5 +203,14 @@ $('#again').onclick=()=>{startMusic();play()};
 // difuminado azul: una copia borrosa de cada frase, siempre detrás de las letras
 s.insertAdjacentHTML('afterbegin','<filter id="blur" x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation="9"/></filter>');
 for(const id of ['#m1','#m2']){const m=$(id),g=document.createElementNS('http://www.w3.org/2000/svg','g');g.setAttribute('class','halo');g.setAttribute('filter','url(#blur)');m.querySelectorAll('text').forEach(t=>g.appendChild(t.cloneNode(true)));m.prepend(g)}
-$('#bear').style.translate='0 210px';pose(0);
+$('#bear').style.visibility='hidden';$('#bear').style.translate='0 210px';pose(0);
+// idiomas: cambian los mensajes y los botones
+const L={es:['Abrir mi sorpresa ✨','Ver otra vez ↻',['Gracias por','existir :)'],['Que sea un gran año y','nunca te falten razones','para sonreír.']],
+ en:['Open my surprise ✨','Watch again ↻',['Thank you for','existing :)'],['May you have a great year','and never run out of','reasons to smile.']],
+ pt:['Abrir minha surpresa ✨','Ver de novo ↻',['Obrigado por','existir :)'],['Que seja um ótimo ano e','nunca te faltem razões','para sorrir.']]};
+function lang(k){const [o,a,x1,x2]=L[k];$('#open').textContent=o;$('#again').textContent=a;document.documentElement.lang=k;
+  for(const [id,t] of [['#m1',x1],['#m2',x2]])document.querySelectorAll(id+' text').forEach((e,i)=>e.textContent=t[i%t.length]);
+  $('#lang').textContent='🌐 '+k.toUpperCase()}
+let li=0;$('#lang').onclick=()=>lang(Object.keys(L)[++li%3]);
+lang('es');
 </script></body></html>
